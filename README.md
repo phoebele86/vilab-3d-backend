@@ -57,6 +57,9 @@ ví dụ `8-biology-33`.
 Mọi nội dung hiển thị cho học sinh (tên bài, tên chương, tên mô hình, tên bộ phận, tên chất) được lưu dạng
 `{"vi": "...", "en": "..."}` để frontend chọn ngôn ngữ. Tiếng Việt là bắt buộc, các ngôn ngữ khác là bản dịch.
 
+Mỗi mô hình trong `models_3d` có `engine` (`model`, `structure`, `simulation`, `timeline`) và `scenario`
+(kịch bản frontend sẽ dựng, ví dụ `thin-lens`, `reaction`, `pendulum-energy`); engine `model` chỉ cần `path` tới file GLB.
+
 Lỗi nghiệp vụ trả về `{"detail": {"code": ...}}` (`invalid_formula`, `invalid_equation`, `unbalanceable`,
 `unknown_molecule`, `unknown_lesson`) để frontend tự hiển thị thông báo tiếng Việt.
 

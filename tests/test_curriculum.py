@@ -4,7 +4,7 @@ from pathlib import Path
 import pytest
 
 from app.models.lesson import SUBJECT_CODES
-from app.models.model_3d import MODEL_KINDS
+from app.models.model_3d import MODEL_ENGINES
 from scripts.seed_curriculum import CURRICULUM_DIR, load_grade
 
 GRADE_FILES = sorted(CURRICULUM_DIR.glob("grade-*.yaml"))
@@ -32,8 +32,9 @@ def test_lessons_have_valid_subjects_unique_slugs_and_models() -> None:
     assert len({lesson["slug"] for lesson in ALL_LESSONS}) == len(ALL_LESSONS)
 
     for model in (model for lesson in ALL_LESSONS for model in lesson["models"]):
-        assert model["kind"] in MODEL_KINDS
-        assert model["kind"] != "glb" or model.get("path")
+        assert model["engine"] in MODEL_ENGINES
+        assert model["engine"] != "model" or model.get("path")
+        assert model["engine"] == "model" or model.get("scenario")
 
 
 def test_every_displayed_text_has_vietnamese_and_english() -> None:

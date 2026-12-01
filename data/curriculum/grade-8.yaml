@@ -1,4 +1,3 @@
-# Source: KHTN 8, Kết nối tri thức với cuộc sống (NXB Giáo dục Việt Nam), table of contents.
 grade: 8
 chapters:
   - number: 1
@@ -34,7 +33,8 @@ lessons:
     title: { vi: "Phản ứng hoá học", en: "Chemical reactions" }
     models:
       - key: reaction
-        kind: simulation
+        engine: timeline
+        scenario: reaction
         name: { vi: "Phản ứng hoá học ở cấp phân tử", en: "Chemical reactions at the molecular level" }
         config: {"equations": ["H2 + O2 -> H2O", "CH4 + O2 -> CO2 + H2O", "N2 + H2 -> NH3", "H2 + Cl2 -> HCl"]}
   - number: 3
@@ -48,7 +48,8 @@ lessons:
     title: { vi: "Định luật bảo toàn khối lượng và phương trình hoá học", en: "Law of conservation of mass and chemical equations" }
     models:
       - key: reaction
-        kind: simulation
+        engine: timeline
+        scenario: reaction
         name: { vi: "Số nguyên tử hai vế phương trình", en: "Atom counts on both sides of an equation" }
         config: {"equations": ["H2 + O2 -> H2O", "CO + O2 -> CO2", "H2O2 -> H2O + O2"], "showAtomCounter": true}
   - number: 6
@@ -137,7 +138,7 @@ lessons:
     title: { vi: "Máu và hệ tuần hoàn của cơ thể người", en: "Blood and the human circulatory system" }
     models:
       - key: heart
-        kind: glb
+        engine: model
         name: { vi: "Cấu tạo tim người", en: "Structure of the human heart" }
         path: biology/heart.glb
         config: {"credit": "BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International"}
@@ -164,7 +165,7 @@ lessons:
     title: { vi: "Hệ hô hấp ở người", en: "The human respiratory system" }
     models:
       - key: lungs
-        kind: glb
+        engine: model
         name: { vi: "Phổi và đường dẫn khí", en: "The lungs and airways" }
         path: biology/lungs.glb
         config: {"credit": "BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International"}

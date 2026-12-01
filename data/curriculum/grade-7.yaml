@@ -1,4 +1,3 @@
-# Source: KHTN 7, Kết nối tri thức với cuộc sống (NXB Giáo dục Việt Nam), table of contents.
 grade: 7
 chapters:
   - number: 1
@@ -49,7 +48,8 @@ lessons:
     title: { vi: "Phân tử – Đơn chất – Hợp chất", en: "Molecules – Elements – Compounds" }
     models:
       - key: molecules
-        kind: molecule
+        engine: structure
+        scenario: molecule
         name: { vi: "Phân tử đơn chất và hợp chất", en: "Molecules of elements and compounds" }
         config: {"formulas": ["H2", "O2", "N2", "Cl2", "H2O", "CO2", "NH3", "CH4"]}
   - number: 6
@@ -60,7 +60,8 @@ lessons:
     title: { vi: "Hoá trị và công thức hoá học", en: "Valence and chemical formulas" }
     models:
       - key: molecules
-        kind: molecule
+        engine: structure
+        scenario: molecule
         name: { vi: "Hoá trị qua số liên kết của nguyên tử", en: "Valence as the number of bonds per atom" }
         config: {"formulas": ["HCl", "H2O", "NH3", "CH4", "CO2"], "showValence": true}
   - number: 8

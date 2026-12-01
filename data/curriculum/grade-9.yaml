@@ -1,4 +1,3 @@
-# Source: KHTN 9, Kết nối tri thức với cuộc sống (NXB Giáo dục Việt Nam), checked against index sites only.
 grade: 9
 chapters:
   - number: 1
@@ -53,6 +52,12 @@ lessons:
   - number: 3
     chapter: 1
     title: { vi: "Cơ năng", en: "Mechanical energy" }
+    models:
+      - key: pendulum
+        engine: simulation
+        scenario: pendulum-energy
+        name: { vi: "Con lắc và sự bảo toàn cơ năng", en: "A pendulum and the conservation of mechanical energy" }
+        config: { length: 1.2, mass: 0.5, startAngle: 40 }
   - number: 4
     chapter: 1
     title: { vi: "Công và công suất", en: "Work and power" }
@@ -70,7 +75,8 @@ lessons:
     title: { vi: "Thấu kính", en: "Lenses" }
     models:
       - key: lens
-        kind: simulation
+        engine: simulation
+        scenario: thin-lens
         name: { vi: "Ảnh tạo bởi thấu kính", en: "Images formed by lenses" }
         config: {"lensType": "converging", "focalLength": 10, "objectDistance": 25}
   - number: 9
@@ -78,7 +84,8 @@ lessons:
     title: { vi: "Thực hành đo tiêu cự của thấu kính hội tụ", en: "Practical: Measuring the focal length of a converging lens" }
     models:
       - key: lens
-        kind: simulation
+        engine: simulation
+        scenario: thin-lens
         name: { vi: "Đo tiêu cự bằng vị trí d = 2f", en: "Measuring focal length with the object at d = 2f" }
         config: {"lensType": "converging", "focalLength": 10, "objectDistance": 20}
   - number: 10
@@ -86,7 +93,8 @@ lessons:
     title: { vi: "Kính lúp. Bài tập thấu kính", en: "The magnifying glass. Lens exercises" }
     models:
       - key: lens
-        kind: simulation
+        engine: simulation
+        scenario: thin-lens
         name: { vi: "Kính lúp: vật đặt trong khoảng tiêu cự", en: "Magnifier: object inside the focal length" }
         config: {"lensType": "converging", "focalLength": 10, "objectDistance": 6}
   - number: 11

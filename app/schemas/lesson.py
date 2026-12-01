@@ -5,7 +5,7 @@ from pydantic import BaseModel, ConfigDict
 from app.schemas.common import LocalizedText
 
 SubjectCode = Literal["physics", "chemistry", "biology", "general"]
-ModelKind = Literal["glb", "molecule", "simulation"]
+ModelEngine = Literal["model", "structure", "simulation", "timeline"]
 
 
 class Structure(BaseModel):
@@ -17,7 +17,8 @@ class Model3DOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     key: str
-    kind: ModelKind
+    engine: ModelEngine
+    scenario: str | None
     name: LocalizedText
     path: str | None
     config: dict[str, Any]

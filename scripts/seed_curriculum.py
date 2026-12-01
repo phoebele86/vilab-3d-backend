@@ -60,7 +60,8 @@ async def seed_curriculum() -> tuple[int, int]:
             {
                 "lesson_id": ids[lesson["slug"]],
                 "key": model["key"],
-                "kind": model["kind"],
+                "engine": model["engine"],
+                "scenario": model.get("scenario"),
                 "name": model["name"],
                 "path": model.get("path"),
                 "config": model.get("config", {}),
@@ -76,7 +77,7 @@ async def seed_curriculum() -> tuple[int, int]:
                     index_elements=[Model3D.lesson_id, Model3D.key],
                     set_={
                         column: statement.excluded[column]
-                        for column in ("kind", "name", "path", "config", "structures")
+                        for column in ("engine", "scenario", "name", "path", "config", "structures")
                     },
                 )
             )
