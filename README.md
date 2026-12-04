@@ -50,6 +50,7 @@ uvicorn app.main:app --reload --port 8000
 | `GET /api/v1/lessons/{slug}` | Chi tiết bài học kèm mô hình 3D, ví dụ `9-physics-8` |
 | `GET /api/v1/molecules`, `GET /api/v1/molecules/{formula}` | Danh mục và dữ liệu 3D của phân tử |
 | `POST /api/v1/chemistry/reaction` | Cân bằng phương trình, trả tọa độ hai vế và cách ghép nguyên tử |
+| `POST /api/v1/chat` | Trợ giảng AI, trả lời dạng stream SSE (`delta`, `done`, `error`); cần Ollama đang chạy |
 
 Mã môn học: `physics`, `chemistry`, `biology`, `general`. Slug bài học có dạng `<lớp>-<môn>-<số bài>`,
 ví dụ `8-biology-33`.
@@ -61,7 +62,8 @@ Mỗi mô hình trong `models_3d` có `engine` (`model`, `structure`, `simulatio
 (kịch bản frontend sẽ dựng, ví dụ `thin-lens`, `reaction`, `pendulum-energy`); engine `model` chỉ cần `path` tới file GLB.
 
 Lỗi nghiệp vụ trả về `{"detail": {"code": ...}}` (`invalid_formula`, `invalid_equation`, `unbalanceable`,
-`unknown_molecule`, `unknown_lesson`) để frontend tự hiển thị thông báo tiếng Việt.
+`unknown_molecule`, `unknown_lesson`, và với chat: `llm_unavailable`, `empty_reply`, `message_too_long`, `invalid_messages`) để frontend tự hiển thị
+thông báo tiếng Việt.
 
 ## Kiểm tra code
 

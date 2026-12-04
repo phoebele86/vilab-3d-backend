@@ -40,6 +40,12 @@ lessons:
   - number: 3
     chapter: 1
     title: { vi: "Sử dụng kính lúp", en: "Using a magnifying glass" }
+    models:
+      - key: lens
+        engine: simulation
+        scenario: thin-lens
+        name: { vi: "Kính lúp phóng to vật", en: "A magnifying glass enlarges the object" }
+        config: {"lensType": "converging", "focalLength": 10, "objectDistance": 6}
   - number: 4
     chapter: 1
     title: { vi: "Sử dụng kính hiển vi quang học", en: "Using a light microscope" }
@@ -73,6 +79,12 @@ lessons:
   - number: 14
     chapter: 3
     title: { vi: "Một số nhiên liệu", en: "Common fuels" }
+    models:
+      - key: reaction
+        engine: timeline
+        scenario: reaction
+        name: { vi: "Đốt cháy nhiên liệu", en: "Burning fuels" }
+        config: {"equations": ["CH4 + O2 -> CO2 + H2O", "C3H8 + O2 -> CO2 + H2O", "C2H5OH + O2 -> CO2 + H2O", "H2 + O2 -> H2O"]}
   - number: 15
     chapter: 3
     title: { vi: "Một số lương thực, thực phẩm", en: "Common staple foods and foodstuffs" }
@@ -169,15 +181,39 @@ lessons:
   - number: 46
     chapter: 9
     title: { vi: "Năng lượng và sự truyền năng lượng", en: "Energy and energy transfer" }
+    models:
+      - key: pendulum
+        engine: simulation
+        scenario: pendulum-energy
+        name: { vi: "Năng lượng của con lắc", en: "The energy of a pendulum" }
+        config: { length: 1.2, mass: 0.5, startAngle: 40 }
   - number: 47
     chapter: 9
     title: { vi: "Một số dạng năng lượng", en: "Forms of energy" }
+    models:
+      - key: pendulum
+        engine: simulation
+        scenario: pendulum-energy
+        name: { vi: "Động năng và thế năng của con lắc", en: "Kinetic and potential energy of a pendulum" }
+        config: { length: 1.2, mass: 0.5, startAngle: 40 }
   - number: 48
     chapter: 9
     title: { vi: "Sự chuyển hoá năng lượng", en: "Energy transformation" }
+    models:
+      - key: pendulum
+        engine: simulation
+        scenario: pendulum-energy
+        name: { vi: "Chuyển hoá giữa động năng và thế năng", en: "Conversion between kinetic and potential energy" }
+        config: { length: 1.2, mass: 0.5, startAngle: 40 }
   - number: 49
     chapter: 9
     title: { vi: "Năng lượng hao phí", en: "Wasted energy" }
+    models:
+      - key: pendulum
+        engine: simulation
+        scenario: pendulum-energy
+        name: { vi: "Con lắc có lực cản: năng lượng hao phí", en: "A pendulum with drag: wasted energy" }
+        config: { length: 1.2, mass: 0.5, startAngle: 40, damping: 0.3 }
   - number: 50
     chapter: 9
     title: { vi: "Năng lượng tái tạo", en: "Renewable energy" }

@@ -13,3 +13,18 @@ HCl,Hydrogen chloride,Hydrogen chloride,Cl
 SO2,Sulfur dioxide,Sulfur dioxide,O=S=O
 C2H4,Ethylene,Ethylene,C=C
 C2H5OH,Ethylic alcohol,Ethanol,CCO
+O3,Ozone,Ozone,[O-][O+]=O
+H2S,Hydrogen sulfide,Hydrogen sulfide,S
+SO3,Sulfur trioxide,Sulfur trioxide,O=S(=O)=O
+H2SO4,Sulfuric acid,Sulfuric acid,OS(=O)(=O)O
+HNO3,Nitric acid,Nitric acid,O[N+](=O)[O-]
+H3PO4,Phosphoric acid,Phosphoric acid,OP(=O)(O)O
+Br2,Bromine,Bromine,BrBr
+C2H6,Ethane,Ethane,CC
+C3H8,Propane,Propane,CCC
+C4H10,Butane,Butane,CCCC
+C2H2,Acetylene,Acetylene,C#C
+C2H4Br2,"1,2-Dibromoethane","1,2-Dibromoethane",BrCCBr
+CH3COOH,Acetic acid,Acetic acid,CC(=O)O
+CH3COOC2H5,Ethyl acetate,Ethyl acetate,CCOC(C)=O
+C6H12O6,Glucose,Glucose,OC[C@H]1OC(O)[C@H](O)[C@@H](O)[C@@H]1O

@@ -55,6 +55,12 @@ lessons:
   - number: 6
     chapter: 1
     title: { vi: "Tính theo phương trình hoá học", en: "Calculations from chemical equations" }
+    models:
+      - key: reaction
+        engine: timeline
+        scenario: reaction
+        name: { vi: "Tỉ lệ số phân tử theo phương trình", en: "Molecule ratios from an equation" }
+        config: {"equations": ["CH4 + O2 -> CO2 + H2O", "N2 + H2 -> NH3", "H2O2 -> H2O + O2"], "showAtomCounter": true}
   - number: 7
     chapter: 1
     title: { vi: "Tốc độ phản ứng và chất xúc tác", en: "Reaction rate and catalysts" }
