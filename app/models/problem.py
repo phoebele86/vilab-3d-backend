@@ -19,7 +19,6 @@ class Problem(Base):
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)
-    # No foreign key yet: the users table arrives later with authentication.
     user_id: Mapped[int | None] = mapped_column(index=True)
     lesson_id: Mapped[int | None] = mapped_column(
         ForeignKey("lessons.id", ondelete="SET NULL"), index=True

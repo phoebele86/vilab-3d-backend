@@ -11,7 +11,6 @@ if TYPE_CHECKING:
 
 SUBJECT_CODES = ("physics", "chemistry", "biology", "general")
 
-# Student-facing text is stored per locale, e.g. {"vi": "Thấu kính", "en": "Lenses"}.
 LocalizedText = dict[str, str | None]
 
 

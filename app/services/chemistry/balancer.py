@@ -9,7 +9,6 @@ def balance(reactants: list[str], products: list[str]) -> tuple[dict[str, int], 
     except (ValueError, KeyError) as error:
         raise ChemistryError("unbalanceable", f"Cannot balance equation: {error}") from error
 
-    # chempy returns sympy integers; keep the caller's species order.
     return (
         {formula: int(left[formula]) for formula in reactants},
         {formula: int(right[formula]) for formula in products},

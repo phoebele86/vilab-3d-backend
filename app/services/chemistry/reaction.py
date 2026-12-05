@@ -11,7 +11,6 @@ GRID_GAP = 0.8
 def _layout_side(
     coefficients: dict[str, int], structures: dict[str, dict[str, Any]]
 ) -> dict[str, Any]:
-    """Expand species by coefficient and place each molecule copy on a grid centred at origin."""
     instances = [
         structures[formula] for formula, count in coefficients.items() for _ in range(count)
     ]
@@ -42,7 +41,6 @@ def _layout_side(
 
 
 def _map_atoms(left: list[dict[str, Any]], right: list[dict[str, Any]]) -> list[list[int]]:
-    """Pair each reactant atom with a product atom of the same element, minimising travel."""
     mapping: list[list[int]] = []
     for element in sorted({atom["el"] for atom in left}):
         left_ids = [i for i, atom in enumerate(left) if atom["el"] == element]

@@ -41,7 +41,6 @@ async def get_reaction(db: AsyncSession, equation: str) -> dict[str, Any]:
             "unknown_molecule", f"Not in the catalog: {', '.join(missing)}", formulas=missing
         )
 
-    # chempy and scipy are CPU-bound, keep them off the event loop.
     left, right = await asyncio.to_thread(balance, reactants, products)
     geometry = await asyncio.to_thread(build_reaction, left, right, structures)
     data = {

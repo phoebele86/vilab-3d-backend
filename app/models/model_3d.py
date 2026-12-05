@@ -18,7 +18,6 @@ class Model3D(Base):
     __table_args__ = (
         UniqueConstraint("lesson_id", "key"),
         CheckConstraint(f"engine IN {MODEL_ENGINES}", name="engine"),
-        # The model engine renders a GLB file; every other engine renders a coded scenario.
         CheckConstraint("engine <> 'model' OR path IS NOT NULL", name="model_has_path"),
         CheckConstraint("engine = 'model' OR scenario IS NOT NULL", name="scenario_required"),
     )

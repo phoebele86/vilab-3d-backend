@@ -31,16 +31,19 @@ async def handle_chemistry_error(_: Request, error: ChemistryError) -> JSONRespo
     return JSONResponse(status_code=status, content={"detail": error.to_detail()})
 
 
-# Request problems are 422; these codes describe a missing lesson or a failing LLM instead.
-CHAT_ERROR_STATUS = {"unknown_lesson": 404, "llm_unavailable": 503, "empty_reply": 502}
+CHAT_ERROR_STATUS = {
+    "unknown_lesson": 404,
+    "llm_unavailable": 503,
+    "model_missing": 503,
+    "empty_reply": 502,
+}
 
 
 @app.exception_handler(ChatError)
 async def handle_chat_error(_: Request, error: ChatError) -> JSONResponse:
     status = CHAT_ERROR_STATUS.get(error.code, 422)
-    return JSONResponse(status_code=status, content={"detail": {"code": error.code}})
+    return JSONResponse(status_code=status, content={"detail": error.to_detail()})
 
 
-# Local development only: serve 3D files from the sibling assets repo.
 if settings.assets_dir and Path(settings.assets_dir).is_dir():
     app.mount("/api/assets", StaticFiles(directory=settings.assets_dir), name="assets")

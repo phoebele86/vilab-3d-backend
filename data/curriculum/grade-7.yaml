@@ -37,9 +37,21 @@ lessons:
   - number: 2
     chapter: 1
     title: { vi: "Nguyên tử", en: "Atoms" }
+    models:
+      - key: atom
+        engine: structure
+        scenario: bohr-atom
+        name: { vi: "Mô hình nguyên tử Rutherford – Bohr", en: "The Rutherford–Bohr model of the atom" }
+        config: {"element": "O"}
   - number: 3
     chapter: 1
     title: { vi: "Nguyên tố hoá học", en: "Chemical elements" }
+    models:
+      - key: atom
+        engine: structure
+        scenario: bohr-atom
+        name: { vi: "Số proton và nguyên tố hoá học", en: "Proton number and chemical elements" }
+        config: {"element": "C", "showAtomicNumber": true}
   - number: 4
     chapter: 1
     title: { vi: "Sơ lược về bảng tuần hoàn các nguyên tố hoá học", en: "Introduction to the periodic table of elements" }
@@ -55,6 +67,11 @@ lessons:
   - number: 6
     chapter: 2
     title: { vi: "Giới thiệu về liên kết hoá học", en: "Introduction to chemical bonds" }
+    models:
+      - key: bonds
+        engine: timeline
+        scenario: chemical-bonds
+        name: { vi: "Liên kết ion và liên kết cộng hoá trị", en: "Ionic and covalent bonds" }
   - number: 7
     chapter: 2
     title: { vi: "Hoá trị và công thức hoá học", en: "Valence and chemical formulas" }

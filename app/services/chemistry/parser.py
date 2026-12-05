@@ -18,7 +18,6 @@ def _parse_side(side: str) -> list[str]:
 
 
 def parse_equation(equation: str) -> tuple[list[str], list[str]]:
-    """Split 'H2 + O2 -> H2O' into species; user coefficients are dropped because we rebalance."""
     sides = ARROW_PATTERN.split(equation.strip())
     if len(sides) != 2 or not all(sides):
         raise ChemistryError("invalid_equation", "Equation must have exactly one arrow")

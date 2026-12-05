@@ -3,7 +3,6 @@ from pydantic import BaseModel, Field
 from app.schemas.common import LocalizedText
 
 type Vector3 = tuple[float, float, float]
-# [begin atom index, end atom index, bond order]
 type Bond = tuple[int, int, int]
 
 
@@ -52,5 +51,4 @@ class ReactionDetail(BaseModel):
     products: list[Species]
     left: ReactionSide
     right: ReactionSide
-    # [reactant atom index, product atom index]
     mapping: list[tuple[int, int]]

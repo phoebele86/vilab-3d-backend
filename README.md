@@ -25,10 +25,14 @@ docker compose up -d
 alembic upgrade head
 python -m scripts.seed_curriculum   # 195 bài lớp 6–9 và các mô hình 3D gắn với bài
 python -m scripts.seed_molecules    # danh mục phân tử, tọa độ 3D sinh bằng RDKit
+python -m scripts.ingest_knowledge  # ngữ liệu RAG; cần Ollama đã có model bge-m3
 ```
 
-Hai script seed chạy lại nhiều lần không bị trùng dữ liệu. Sửa `data/curriculum/grade-*.yaml` hoặc
-`data/molecules_catalog.csv` rồi chạy lại script tương ứng.
+Các script trên chạy lại nhiều lần không bị trùng dữ liệu. Sửa `data/curriculum/grade-*.yaml`,
+`data/molecules_catalog.csv` hoặc `data/knowledge/*.md` rồi chạy lại script tương ứng.
+
+Ngữ liệu RAG nằm ở `data/knowledge/<slug bài>.md`: phần đầu file ghi `lesson` (slug bài) và `reviewed`
+(đã đối chiếu SGK chưa), mỗi mục `##` là một đoạn kiến thức. Nội dung tự soạn, không chép SGK.
 
 ## Chạy
 
@@ -50,7 +54,7 @@ uvicorn app.main:app --reload --port 8000
 | `GET /api/v1/lessons/{slug}` | Chi tiết bài học kèm mô hình 3D, ví dụ `9-physics-8` |
 | `GET /api/v1/molecules`, `GET /api/v1/molecules/{formula}` | Danh mục và dữ liệu 3D của phân tử |
 | `POST /api/v1/chemistry/reaction` | Cân bằng phương trình, trả tọa độ hai vế và cách ghép nguyên tử |
-| `POST /api/v1/chat` | Trợ giảng AI, trả lời dạng stream SSE (`delta`, `done`, `error`); cần Ollama đang chạy |
+| `POST /api/v1/chat` | Trợ giảng AI có RAG và điều khiển mô hình 3D, trả lời dạng stream SSE (`sources`, `delta`, `action`, `done`, `error`); cần Ollama đang chạy |
 
 Mã môn học: `physics`, `chemistry`, `biology`, `general`. Slug bài học có dạng `<lớp>-<môn>-<số bài>`,
 ví dụ `8-biology-33`.
@@ -62,7 +66,7 @@ Mỗi mô hình trong `models_3d` có `engine` (`model`, `structure`, `simulatio
 (kịch bản frontend sẽ dựng, ví dụ `thin-lens`, `reaction`, `pendulum-energy`); engine `model` chỉ cần `path` tới file GLB.
 
 Lỗi nghiệp vụ trả về `{"detail": {"code": ...}}` (`invalid_formula`, `invalid_equation`, `unbalanceable`,
-`unknown_molecule`, `unknown_lesson`, và với chat: `llm_unavailable`, `empty_reply`, `message_too_long`, `invalid_messages`) để frontend tự hiển thị
+`unknown_molecule`, `unknown_lesson`, và với chat: `llm_unavailable`, `model_missing`, `empty_reply`, `message_too_long`, `invalid_messages`) để frontend tự hiển thị
 thông báo tiếng Việt.
 
 ## Kiểm tra code
@@ -79,13 +83,13 @@ pytest
 app/
 ├── main.py          # FastAPI app, CORS, local asset mount
 ├── core/            # config.py (settings from .env), database.py
-├── models/          # lessons, models_3d, molecules, reactions, problems
+├── models/          # lessons, models_3d, molecules, reactions, problems, content_chunks
 ├── schemas/         # Pydantic request/response models
-├── api/v1/          # routers: health, lessons, molecules, chemistry
-└── services/        # lessons.py, llm.py, chemistry/ (parser, balancer, structure, reaction)
+├── api/v1/          # routers: health, lessons, molecules, chemistry, chat
+└── services/        # lessons.py, llm.py, chat.py, rag.py, prompts.py, tools.py, chemistry/
 alembic/             # migrations
-data/                # curriculum/grade-*.yaml, molecules_catalog.csv
-scripts/             # seed_curriculum.py, seed_molecules.py
+data/                # curriculum/grade-*.yaml, molecules_catalog.csv, knowledge/*.md
+scripts/             # seed_curriculum.py, seed_molecules.py, ingest_knowledge.py
 tests/
 ```
 
