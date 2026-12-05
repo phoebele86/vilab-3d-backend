@@ -166,6 +166,10 @@ lessons:
           - { node: inferior-vena-cava, label: { vi: "Tĩnh mạch chủ dưới", en: "Inferior vena cava" } }
           - { node: coronary-arteries, label: { vi: "Động mạch vành", en: "Coronary arteries" } }
           - { node: cardiac-veins, label: { vi: "Tĩnh mạch vành", en: "Cardiac veins" } }
+      - key: circulation
+        engine: timeline
+        scenario: blood-circulation
+        name: { vi: "Vòng tuần hoàn lớn và vòng tuần hoàn nhỏ", en: "Systemic and pulmonary circulation" }
   - number: 34
     chapter: 7
     title: { vi: "Hệ hô hấp ở người", en: "The human respiratory system" }
@@ -188,6 +192,10 @@ lessons:
           - { node: left-lung, label: { vi: "Phổi trái", en: "Left lung" } }
           - { node: left-lung-upper-lobe, label: { vi: "Thùy trên phổi trái", en: "Left upper lobe" } }
           - { node: left-lung-lower-lobe, label: { vi: "Thùy dưới phổi trái", en: "Left lower lobe" } }
+      - key: alveoli
+        engine: timeline
+        scenario: alveolar-gas-exchange
+        name: { vi: "Trao đổi khí ở phế nang", en: "Gas exchange in the alveoli" }
   - number: 35
     chapter: 7
     title: { vi: "Hệ bài tiết ở người", en: "The human excretory system" }

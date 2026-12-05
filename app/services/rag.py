@@ -6,7 +6,7 @@ from app.schemas.lesson import LessonDetail
 from app.schemas.rag import RetrievedChunk
 
 TOP_K = 4
-MAX_DISTANCE = 0.7
+MAX_DISTANCE = 0.5
 SAME_LESSON_BONUS = 0.05
 
 

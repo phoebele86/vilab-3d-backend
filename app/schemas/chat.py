@@ -47,6 +47,7 @@ class ChatRequest(BaseModel):
     mode: ChatMode = "guide"
     language: ChatLanguage = "vi"
     context: LabContext | None = None
+    use_knowledge: bool = True
 
 
 class ChatSource(BaseModel):
@@ -84,3 +85,21 @@ class ToolCall(BaseModel):
     id: str
     name: str
     arguments: str
+
+
+class ChatLogEntry(BaseModel):
+    lesson_slug: str | None
+    model_key: str | None
+    mode: ChatMode
+    language: ChatLanguage
+    use_knowledge: bool
+    question: str
+    answer: str
+    sources: list[dict[str, object]]
+    actions: list[dict[str, object]]
+    error_code: str | None
+    first_token_ms: int | None
+    total_ms: int
+    llm_model: str
+    embedding_model: str | None
+    reasoning_effort: str | None

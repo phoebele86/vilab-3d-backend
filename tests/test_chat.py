@@ -11,11 +11,11 @@ from openai import APIConnectionError, NotFoundError
 from app.core.config import settings
 from app.core.database import get_db
 from app.main import app
-from app.schemas.chat import ChatRequest, ToolCall
+from app.schemas.chat import ChatLogEntry, ChatRequest, ToolCall
 from app.schemas.lesson import LessonDetail
 from app.schemas.rag import RetrievedChunk
+from app.services import chat_logs, llm, rag
 from app.services import lessons as lesson_service
-from app.services import llm, rag
 from app.services.chat import (
     MAX_HISTORY_MESSAGES,
     MAX_MESSAGE_CHARS,
@@ -95,7 +95,18 @@ def ask(question: str, **extra: Any) -> dict[str, Any]:
 
 
 @pytest.fixture
-def client(monkeypatch: pytest.MonkeyPatch) -> Iterator[TestClient]:
+def saved_logs(monkeypatch: pytest.MonkeyPatch) -> list[ChatLogEntry]:
+    entries: list[ChatLogEntry] = []
+
+    async def save(entry: ChatLogEntry) -> None:
+        entries.append(entry)
+
+    monkeypatch.setattr(chat_logs, "save", save)
+    return entries
+
+
+@pytest.fixture
+def client(monkeypatch: pytest.MonkeyPatch, saved_logs: list[ChatLogEntry]) -> Iterator[TestClient]:
     async def no_db() -> AsyncIterator[None]:
         yield None
 
@@ -484,3 +495,65 @@ def test_missing_embedding_model_names_the_embedding_model(
     assert response.json() == {
         "detail": {"code": "model_missing", "model": settings.embedding_model}
     }
+
+
+def test_finished_chat_is_logged_without_personal_data(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch, saved_logs: list[ChatLogEntry]
+) -> None:
+    async def one_chunk(*_args: object) -> list[RetrievedChunk]:
+        return [CHUNK]
+
+    monkeypatch.setattr(rag, "search", one_chunk)
+    monkeypatch.setattr(
+        llm, "stream_chat", scripted_llm(["Vì tâm thất trái ", "đẩy máu đi xa [1]."], seen=[])
+    )
+
+    client.post(
+        "/api/v1/chat",
+        json=ask("Vì sao thành tâm thất trái dày?", lesson_slug="8-biology-33", model_key="heart"),
+    )
+
+    [entry] = saved_logs
+    assert entry.question == "Vì sao thành tâm thất trái dày?"
+    assert entry.answer == "Vì tâm thất trái đẩy máu đi xa [1]."
+    assert entry.sources == [
+        {"lesson_slug": "8-biology-33", "heading": "Cấu tạo của tim", "distance": 0.2}
+    ]
+    assert entry.error_code is None
+    assert entry.first_token_ms is not None
+    assert entry.total_ms >= entry.first_token_ms
+    assert entry.llm_model == settings.llm_model
+    assert set(ChatLogEntry.model_fields) >= {"question", "answer"}
+    assert not {"ip", "user", "user_id", "client"} & set(ChatLogEntry.model_fields)
+
+
+def test_tool_actions_and_errors_are_logged(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch, saved_logs: list[ChatLogEntry]
+) -> None:
+    monkeypatch.setattr(llm, "stream_chat", scripted_llm([HIGHLIGHT_LEFT_VENTRICLE], [], seen=[]))
+
+    response = client.post(
+        "/api/v1/chat",
+        json=ask("Cho em xem tâm thất trái", lesson_slug="8-biology-33", model_key="heart"),
+    )
+
+    assert read_events(response.text)[-1] == ("error", {"code": "empty_reply"})
+    [entry] = saved_logs
+    assert entry.actions == [{"name": "highlight_structure", "node": "left-ventricle"}]
+    assert entry.error_code == "empty_reply"
+
+
+def test_knowledge_can_be_switched_off_for_the_no_rag_evaluation(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch, saved_logs: list[ChatLogEntry]
+) -> None:
+    async def embed_must_not_run(_texts: list[str]) -> list[list[float]]:
+        raise AssertionError("retrieval should be skipped")
+
+    monkeypatch.setattr(llm, "embed", embed_must_not_run)
+    monkeypatch.setattr(llm, "stream_chat", fake_llm("Tim có 4 ngăn."))
+
+    response = client.post("/api/v1/chat", json=ask("Tim có mấy ngăn?", use_knowledge=False))
+
+    assert [event for event, _ in read_events(response.text)] == ["delta", "done"]
+    assert saved_logs[0].use_knowledge is False
+    assert saved_logs[0].embedding_model is None

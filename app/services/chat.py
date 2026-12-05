@@ -1,4 +1,5 @@
 import json
+import time
 from collections.abc import AsyncIterator
 from typing import Any
 
@@ -7,11 +8,18 @@ from pydantic import BaseModel
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import settings
-from app.schemas.chat import ChatAction, ChatRequest, ChatSource, ChatSourcesEvent, ToolCall
+from app.schemas.chat import (
+    ChatAction,
+    ChatLogEntry,
+    ChatRequest,
+    ChatSource,
+    ChatSourcesEvent,
+    ToolCall,
+)
 from app.schemas.lesson import LessonDetail, Model3DOut
 from app.schemas.rag import RetrievedChunk
+from app.services import chat_logs, llm, rag
 from app.services import lessons as lesson_service
-from app.services import llm, rag
 from app.services.prompts import build_system_prompt
 from app.services.tools import build_tools, describe_result, validate_call
 
@@ -106,49 +114,106 @@ async def _prepend(
         yield item
 
 
+def _elapsed_ms(started: float) -> int:
+    return round((time.perf_counter() - started) * 1000)
+
+
+def build_log(
+    request: ChatRequest,
+    answer: str,
+    chunks: list[RetrievedChunk],
+    actions: list[ChatAction],
+    error_code: str | None,
+    first_token_ms: int | None,
+    total_ms: int,
+) -> ChatLogEntry:
+    return ChatLogEntry(
+        lesson_slug=request.lesson_slug,
+        model_key=request.model_key,
+        mode=request.mode,
+        language=request.language,
+        use_knowledge=request.use_knowledge,
+        question=request.messages[-1].content,
+        answer=answer,
+        sources=[
+            {
+                "lesson_slug": chunk.lesson_slug,
+                "heading": chunk.heading,
+                "distance": round(chunk.distance, 4),
+            }
+            for chunk in chunks
+        ],
+        actions=[action.model_dump() for action in actions],
+        error_code=error_code,
+        first_token_ms=first_token_ms,
+        total_ms=total_ms,
+        llm_model=settings.llm_model,
+        embedding_model=settings.embedding_model if request.use_knowledge else None,
+        reasoning_effort=settings.llm_reasoning_effort or None,
+    )
+
+
 async def _converse(
     first: str | ToolCall,
     items: AsyncIterator[str | ToolCall],
     messages: list[dict[str, Any]],
     model: Model3DOut | None,
     request: ChatRequest,
-    sources: list[ChatSource],
+    chunks: list[RetrievedChunk],
+    started: float,
 ) -> AsyncIterator[str]:
+    sources = to_sources(chunks)
     if sources:
         yield _event("sources", ChatSourcesEvent(sources=sources))
     text = ""
+    first_token_ms: int | None = None
     calls: list[ToolCall] = []
+    actions: list[ChatAction] = []
+    error: dict[str, str] | None = None
     try:
         async for item in _prepend(first, items):
             if isinstance(item, ToolCall):
                 calls.append(item)
                 continue
+            if first_token_ms is None:
+                first_token_ms = _elapsed_ms(started)
             text += item
             yield format_event("delta", {"text": item})
 
-        actions: list[ChatAction | None] = [
-            validate_call(call, model, request.context) for call in calls
-        ]
+        validated = [validate_call(call, model, request.context) for call in calls]
+        actions = [action for action in validated if action is not None]
         for action in actions:
-            if action is not None:
-                yield _event("action", action)
+            yield _event("action", action)
 
         if calls and not text:
-            results = [describe_result(action, model, request.context) for action in actions]
+            results = [describe_result(action, model, request.context) for action in validated]
             async for item in llm.stream_chat(build_follow_up(messages, calls, results)):
                 if isinstance(item, str):
+                    if first_token_ms is None:
+                        first_token_ms = _elapsed_ms(started)
                     text += item
                     yield format_event("delta", {"text": item})
-    except APIError as error:
-        yield format_event("error", llm_failure(error, settings.llm_model).to_detail())
-        return
-    if not text:
-        yield format_event("error", {"code": "empty_reply"})
-        return
-    yield format_event("done", {})
+        if not text:
+            error = {"code": "empty_reply"}
+    except APIError as failure:
+        error = llm_failure(failure, settings.llm_model).to_detail()
+
+    await chat_logs.save(
+        build_log(
+            request,
+            text,
+            chunks,
+            actions,
+            error["code"] if error else None,
+            first_token_ms,
+            _elapsed_ms(started),
+        )
+    )
+    yield format_event("error", error) if error else format_event("done", {})
 
 
 async def stream_reply(db: AsyncSession, request: ChatRequest) -> AsyncIterator[str]:
+    started = time.perf_counter()
     if request.messages[-1].role != "user":
         raise ChatError("invalid_messages")
     if any(
@@ -162,11 +227,13 @@ async def stream_reply(db: AsyncSession, request: ChatRequest) -> AsyncIterator[
         if lesson is None:
             raise ChatError("unknown_lesson")
 
-    try:
-        [query_embedding] = await llm.embed([build_retrieval_query(request)])
-    except APIError as error:
-        raise llm_failure(error, settings.embedding_model) from error
-    chunks = await rag.search(db, query_embedding, lesson)
+    chunks: list[RetrievedChunk] = []
+    if request.use_knowledge:
+        try:
+            [query_embedding] = await llm.embed([build_retrieval_query(request)])
+        except APIError as error:
+            raise llm_failure(error, settings.embedding_model) from error
+        chunks = await rag.search(db, query_embedding, lesson)
 
     model = find_model(lesson, request.model_key)
     tools = build_tools(model, request.context)
@@ -178,4 +245,4 @@ async def stream_reply(db: AsyncSession, request: ChatRequest) -> AsyncIterator[
         raise llm_failure(error, settings.llm_model) from error
     if first is None:
         raise ChatError("empty_reply")
-    return _converse(first, items, messages, model, request, to_sources(chunks))
+    return _converse(first, items, messages, model, request, chunks, started)
